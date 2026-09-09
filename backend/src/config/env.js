@@ -11,7 +11,13 @@ const parseOrigins = (value) =>
 const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 const allowedOrigins = parseOrigins(process.env.ALLOWED_ORIGINS);
 const defaultAllowedOrigins = Array.from(
-  new Set([clientUrl, "http://localhost:5173", "http://127.0.0.1:5173"])
+  new Set([
+    clientUrl,
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174"
+  ])
 );
 
 export const env = {
