@@ -1,0 +1,30 @@
+name: CareerCraft Production Deploy
+on:
+  workflow_run:
+    workflows: [CareerCraft Docker Build]
+    types: [completed]
+    branches: [main]
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          script: |
+            set -eu
+            cd /opt/careercraft
+            echo '${{ secrets.GHCR_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+            export FRONTEND_IMAGE=ghcr.io/${{ github.repository_owner }}/careercraft-frontend:sha-${{ github.event.workflow_run.head_sha }}
+            export BACKEND_IMAGE=ghcr.io/${{ github.repository_owner }}/careercraft-backend:sha-${{ github.event.workflow_run.head_sha }}
+            export JWT_SECRET='${{ secrets.JWT_SECRET }}'
+            export LLM_API_KEY='${{ secrets.LLM_API_KEY }}'
+            export PUBLIC_APP_URL='${{ secrets.PUBLIC_APP_URL }}'
+            export ALLOWED_ORIGINS='${{ secrets.ALLOWED_ORIGINS }}'
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+            curl --fail --retry 10 --retry-delay 3 http://localhost/health

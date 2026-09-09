@@ -16,16 +16,13 @@ const initialAuthForm = {
 };
 
 const initialResumeDraft = {
-  title: "Senior Backend Engineer",
+  title: "",
   templateKey: "modern",
-  summary:
-    "Backend engineer with experience shipping API platforms, automation tooling, and cloud-ready services.\nComfortable turning ambiguous product needs into reliable delivery plans.",
-  skills: "Node.js\nExpress\nMongoDB\nDocker\nAWS\nSystem Design",
-  experience:
-    "Led API modernization for a high-throughput platform serving internal and external clients.\nBuilt deployment guardrails that reduced failed releases and improved rollback confidence.\nCreated developer tooling that shortened onboarding time for new engineers.",
-  projects:
-    "AI-powered resume and portfolio builder with JD optimization workflows.\nKnowledge graph explorer with semantic search and entity-centric navigation.",
-  education: "B.Tech in Computer Science"
+  summary: "",
+  skills: "",
+  experience: "",
+  projects: "",
+  education: ""
 };
 
 const initialAnalytics = {
@@ -50,7 +47,7 @@ const workspaceOptions = [
     eyebrow: "Start here",
     title: "Generate a resume",
     description:
-      "Write your base resume, choose a template, and keep versions ready for job-specific edits.",
+      "Create a polished resume from your experience, skills, and career goals. Choose a template, organize sections, and save multiple versions for different roles.",
     action: "Open Resume Builder"
   },
   {
@@ -58,7 +55,7 @@ const workspaceOptions = [
     eyebrow: "Show your work",
     title: "Generate a portfolio",
     description:
-      "Turn the active resume version into a clean portfolio page that can be generated and published.",
+      "Turn your active resume into a publish-ready portfolio page with themes, structure, and a shareable public URL for recruiters and hiring managers.",
     action: "Open Portfolio Builder"
   },
   {
@@ -66,8 +63,32 @@ const workspaceOptions = [
     eyebrow: "Tailor it",
     title: "JD based alteration",
     description:
-      "Paste a job description, compare it with your resume, and create an optimized version.",
+      "Paste a job description, compare it with your resume, and generate a role-specific version that improves keyword alignment, ATS fit, and match confidence.",
     action: "Open JD Alteration"
+  }
+];
+
+const topicContent = [
+  {
+    key: "resume",
+    title: "Resume Studio",
+    summary:
+      "Build the foundation of your career story with structured sections, editable drafts, and version history for every role you target.",
+    focus: "Resume authoring, section editing, and version control."
+  },
+  {
+    key: "jd",
+    title: "JD Intelligence",
+    summary:
+      "Analyze job descriptions, measure fit, and generate optimization suggestions that make your resume more relevant to each opportunity.",
+    focus: "Match scoring, ATS insights, and tailored content updates."
+  },
+  {
+    key: "portfolio",
+    title: "Portfolio Builder",
+    summary:
+      "Publish a professional portfolio page from your selected resume version so your work, skills, and impact are easy to share.",
+    focus: "Theme selection, public publishing, and recruiter-friendly presentation."
   }
 ];
 
@@ -403,6 +424,60 @@ export const App = () => {
       setFeedback({
         tone: "success",
         message: `Created "${createdResume.title}" and set its base version as active.`
+      });
+    } catch (error) {
+      setFeedback({
+        tone: "error",
+        message: getErrorMessage(error)
+      });
+    } finally {
+      setBusyFlag("resume", false);
+    }
+  };
+
+  const handleGenerateResumeDraft = async () => {
+    const sections = buildResumeSections(resumeDraft);
+
+    if (!resumeDraft.title.trim() && !sections.length) {
+      setFeedback({
+        tone: "error",
+        message: "Add a resume title or rough notes before generating."
+      });
+      return;
+    }
+
+    setBusyFlag("resume", true);
+
+    try {
+      const generated = await api.post(
+        "/resumes/generate",
+        {
+          title: resumeDraft.title.trim() || "Generated Resume",
+          templateKey: resumeDraft.templateKey,
+          profileSnapshot: createProfileSnapshot(resumeDraft),
+          sections
+        },
+        session.token
+      );
+
+      const sectionMap = Object.fromEntries(
+        (generated.sections || []).map((section) => [section.key, (section.content || []).join("\n")])
+      );
+
+      setResumeDraft((current) => ({
+        ...current,
+        title: generated.title || current.title,
+        templateKey: generated.templateKey || current.templateKey,
+        summary: sectionMap.summary || current.summary,
+        skills: sectionMap.skills || current.skills,
+        experience: sectionMap.experience || current.experience,
+        projects: sectionMap.projects || current.projects,
+        education: sectionMap.education || current.education
+      }));
+
+      setFeedback({
+        tone: "success",
+        message: "Generated a resume draft from your notes. Review it, then create or save it."
       });
     } catch (error) {
       setFeedback({
@@ -820,6 +895,17 @@ export const App = () => {
               </button>
             ))}
           </div>
+
+          <div className="choice-grid choice-grid--topics" aria-label="CareerCraft topic guide">
+            {topicContent.map((topic) => (
+              <article className="choice-card" key={topic.key}>
+                <span>Topic focus</span>
+                <strong>{topic.title}</strong>
+                <small>{topic.summary}</small>
+                <em>{topic.focus}</em>
+              </article>
+            ))}
+          </div>
         </section>
       ) : (
         <section className="focused-workspace">
@@ -853,6 +939,7 @@ export const App = () => {
               onCreateResume={handleCreateResume}
               onDeleteResume={handleDeleteResume}
               onDraftChange={handleResumeDraftChange}
+              onGenerateResumeDraft={handleGenerateResumeDraft}
               onLoadSelected={handleLoadSelectedIntoEditor}
               onSelectResume={handleSelectResume}
               onUpdateResume={handleUpdateResume}

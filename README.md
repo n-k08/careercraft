@@ -1,75 +1,37 @@
-# AI-Powered Autonomous Resume & Portfolio Builder
+# CareerCraft
 
-Production-grade SaaS scaffold for an AI-assisted resume and portfolio platform with job-description-driven optimization.
+AI-powered career development platform for resumes, job-description analysis, ATS optimisation, portfolios and career analytics.
 
-## What is in this repo
-
-- `docs/ARCHITECTURE.md`: HLD, LLD, schemas, APIs, event flow, SOLID mapping, roadmap, deployment, and resume bullets.
-- `backend/`: Modular monolith Node.js + Express + MongoDB backend using controller -> service -> repository layering.
-- `frontend/`: Feature-based React client aligned to backend bounded contexts.
-- `docker-compose.yml`: Local stack for API, web, and MongoDB.
-
-## Core engineering choices
-
-- Modular monolith first, split-ready later.
-- In-process event bus for async workflows, swappable with Kafka/SQS without changing business services.
-- AI providers hidden behind contracts so heuristic local implementations can be replaced by embeddings + LLM services.
-- Resume optimization built as composable strategies instead of a single opaque prompt.
-
-## Quick start
-
-```bash
-npm install
-npm run dev --workspace backend
-npm run dev --workspace frontend
+```mermaid
+flowchart TD
+  User --> Nginx
+  Nginx --> Frontend
+  Nginx --> Backend
+  Backend --> MongoDB
+  GitHub --> GitHubActions
+  GitHubActions --> Tests
+  GitHubActions --> Trivy
+  GitHubActions --> GHCR
+  GHCR --> EC2
+  EC2 --> Nginx
 ```
 
-Backend env file: `backend/.env`
-Frontend env file: `frontend/.env`
+## Local setup
 
-## Current state
+Copy `.env.example` to `.env`, set a strong `JWT_SECRET`, then run `docker compose up --build`. Visit `http://localhost:8080`; `http://localhost:4000/health` is bound only to localhost. On Windows use the same Docker commands; `make` targets are optional convenience commands.
 
-This repository is intentionally scaffolded with production-oriented module boundaries, design patterns, and representative business logic. It is designed to be extended into a full SaaS product without rewriting the architecture.
+## Operations
 
-## What is ready now
+CI validates both workspaces. Main pushes build immutable `sha-<commit>` and `latest` GHCR images; Trivy reports critical findings. Production uses `docker-compose.prod.yml` behind Nginx. Terraform provisions an EC2 instance; see `terraform/README.md`. Prometheus can scrape backend `/metrics`; Grafana is intentionally left for deployment-specific dashboard provisioning.
 
-- Login and registration work through the webpage.
-- User accounts, resumes, analyses, portfolios, and analytics are stored in MongoDB.
-- Sessions are persisted in browser local storage after login.
-- Published portfolios now have a public frontend route at `/portfolio/:slug`.
+MongoDB is persistent only through its Docker volume. Back up that volume/database before upgrades; managed MongoDB is a recommended future production upgrade. Single-instance Compose updates are health-checked but cannot guarantee zero downtime.
 
-## Deployment notes
+## Environment and security
 
-Recommended split:
+Use `.env.example` for local Compose and the component examples for direct runs. Do not commit secrets. Dependabot keeps npm, Actions and Docker dependencies current. Images are multi-stage/minimal where applicable, the backend runs as non-root, and database/backend production ports stay private.
 
-- Deploy `backend/` as a Node web service on Render.
-- Deploy `frontend/` as a static site on Vercel or Render.
+Recommended branches: `feature/*` → PR/CI → `develop` → validation → `main` → deployment. Require PR review, passing checks, and no force-pushes on `main` in GitHub settings.
 
-Environment variables:
+## Screenshots
 
-- Backend example: `backend/.env.example`
-- Frontend example: `frontend/.env.example`
-
-Vercel frontend:
-
-- Set the project root to `frontend/`.
-- Build command: `npm run build`
-- Output directory: `dist`
-- `frontend/vercel.json` includes an SPA rewrite to `index.html`.
-
-Render backend:
-
-- Root directory: `backend/`
-- Build command: `npm install`
-- Start command: `npm start`
-- Health check path: `/health`
-
-Render frontend:
-
-- Root directory: `frontend/`
-- Build command: `npm install && npm run build`
-- Publish directory: `dist`
-- Add a rewrite rule in the Render dashboard:
-  Source: `/*`
-  Destination: `/index.html`
-  Action: `Rewrite`
+Placeholders: CareerCraft dashboard · Docker containers · successful Actions pipeline · GHCR images · EC2 · Grafana dashboard.

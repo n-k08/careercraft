@@ -1,40 +1,45 @@
-version: "3.9"
-
 services:
-  mongo:
+  mongodb:
     image: mongo:7
-    container_name: resume_builder_mongo
     restart: unless-stopped
-    ports:
-      - "27017:27017"
     environment:
-      MONGO_INITDB_DATABASE: resume_builder
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-resume_builder}
     volumes:
-      - mongo_data:/data/db
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   backend:
-    build:
-      context: ./backend
+    build: ./backend
+    restart: unless-stopped
     environment:
+      NODE_ENV: production
       PORT: 4000
-      MONGODB_URI: mongodb://mongo:27017/resume_builder
-      JWT_SECRET: change-me
-      JWT_EXPIRES_IN: 1d
-      CLIENT_URL: http://localhost:5173
+      MONGODB_URI: mongodb://mongodb:27017/${MONGO_DB_NAME:-resume_builder}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      CLIENT_URL: http://localhost:8080
+      ALLOWED_ORIGINS: http://localhost:8080
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     depends_on:
-      - mongo
+      mongodb:
+        condition: service_healthy
 
   frontend:
-    build:
-      context: ./frontend
-    environment:
-      VITE_API_BASE_URL: http://localhost:4000/api/v1
+    build: ./frontend
+    restart: unless-stopped
     ports:
-      - "5173:5173"
+      - "8080:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
-  mongo_data:
+  mongodb_data:

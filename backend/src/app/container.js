@@ -1,6 +1,8 @@
 import { AppError } from "../shared/http/errors.js";
+import { env } from "../config/env.js";
 import { InMemoryEventBus } from "../shared/events/in-memory-event-bus.js";
 import { HeuristicEmbeddingProvider, RuleBasedTextGenerationProvider } from "../modules/ai-engine/services/heuristic-ai.service.js";
+import { OpenAiCompatibleTextGenerationProvider } from "../modules/ai-engine/providers/openai-compatible-text-generation.provider.js";
 import { UserMongoRepository } from "../modules/auth/repositories/user.mongo.repository.js";
 import { PasswordService } from "../modules/auth/services/password.service.js";
 import { TokenService } from "../modules/auth/services/token.service.js";
@@ -41,7 +43,13 @@ export const createContainer = () => {
   const tokenService = new TokenService();
 
   const embeddingProvider = new HeuristicEmbeddingProvider();
-  const textGenerationProvider = new RuleBasedTextGenerationProvider();
+  const textGenerationProvider = env.llmApiKey
+    ? new OpenAiCompatibleTextGenerationProvider({
+        apiKey: env.llmApiKey,
+        baseUrl: env.llmBaseUrl,
+        model: env.llmModel
+      })
+    : new RuleBasedTextGenerationProvider();
 
   const authService = new AuthService({
     userRepository,
@@ -52,6 +60,7 @@ export const createContainer = () => {
   const resumeService = new ResumeService({
     resumeRepository,
     templateFactory: new ResumeTemplateFactory(),
+    textGenerationProvider,
     eventBus
   });
 

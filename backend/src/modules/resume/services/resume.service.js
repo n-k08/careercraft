@@ -2,10 +2,31 @@ import { DomainEvent } from "../../../shared/domain/domain-event.js";
 import { AppError } from "../../../shared/http/errors.js";
 
 export class ResumeService {
-  constructor({ resumeRepository, templateFactory, eventBus }) {
+  constructor({ resumeRepository, templateFactory, textGenerationProvider, eventBus }) {
     this.resumeRepository = resumeRepository;
     this.templateFactory = templateFactory;
+    this.textGenerationProvider = textGenerationProvider;
     this.eventBus = eventBus;
+  }
+
+  async generateResumeDraft({ title, templateKey = "modern", profileSnapshot = {}, sections = [] }) {
+    const sectionMap = Object.fromEntries(
+      sections.map((section) => [section.key, (section.content || []).join("\n")])
+    );
+
+    const generatedDraft = await this.textGenerationProvider.generateResumeDraft({
+      title,
+      templateKey,
+      profileSnapshot,
+      sections: sectionMap
+    });
+
+    const template = this.templateFactory.create(generatedDraft.templateKey || templateKey);
+
+    return {
+      ...generatedDraft,
+      sections: template.buildSections(generatedDraft.sections)
+    };
   }
 
   async createResume({ userId, title, templateKey, profileSnapshot = {}, sections = [], tags = [] }) {

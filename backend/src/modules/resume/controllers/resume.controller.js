@@ -16,6 +16,11 @@ export class ResumeController extends BaseController {
     return this.created(res, result);
   });
 
+  generateDraft = asyncHandler(async (req, res) => {
+    const result = await this.resumeService.generateResumeDraft(req.body);
+    return this.ok(res, result);
+  });
+
   list = asyncHandler(async (req, res) => {
     const result = await this.resumeService.listResumes(req.user.id);
     return this.ok(res, result);

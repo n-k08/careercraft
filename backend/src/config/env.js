@@ -20,6 +20,9 @@ export const env = {
   mongodbUri: process.env.MONGODB_URI || "mongodb://localhost:27017/resume_builder",
   jwtSecret: process.env.JWT_SECRET || "development-secret",
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "1d",
+  llmApiKey: process.env.LLM_API_KEY || "",
+  llmBaseUrl: process.env.LLM_BASE_URL || "https://api.openai.com/v1",
+  llmModel: process.env.LLM_MODEL || "gpt-4o-mini",
   clientUrl,
   allowedOrigins: allowedOrigins.length ? allowedOrigins : defaultAllowedOrigins
 };

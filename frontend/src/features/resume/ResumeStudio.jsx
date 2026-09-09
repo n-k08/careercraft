@@ -1,11 +1,36 @@
 import { SectionCard } from "../../components/SectionCard.jsx";
 
 const sectionFields = [
-  { key: "summary", label: "Professional Summary", rows: 4 },
-  { key: "skills", label: "Skills", rows: 5 },
-  { key: "experience", label: "Experience Highlights", rows: 5 },
-  { key: "projects", label: "Projects", rows: 4 },
-  { key: "education", label: "Education", rows: 3 }
+  {
+    key: "summary",
+    label: "Professional Summary",
+    placeholder: "Paste a short profile, career goal, or rough summary notes.",
+    rows: 4
+  },
+  {
+    key: "skills",
+    label: "Skills",
+    placeholder: "Add skills one per line, for example React, Node.js, SQL.",
+    rows: 5
+  },
+  {
+    key: "experience",
+    label: "Experience Highlights",
+    placeholder: "Add work achievements, responsibilities, internships, or highlights.",
+    rows: 5
+  },
+  {
+    key: "projects",
+    label: "Projects",
+    placeholder: "Add project names, tech stack, and what each project does.",
+    rows: 4
+  },
+  {
+    key: "education",
+    label: "Education",
+    placeholder: "Add degree, college, graduation year, coursework, or certifications.",
+    rows: 3
+  }
 ];
 
 const skillBank = {
@@ -126,6 +151,7 @@ export const ResumeStudio = ({
   onCreateResume,
   onDeleteResume,
   onDraftChange,
+  onGenerateResumeDraft,
   onLoadSelected,
   onSelectResume,
   onUpdateResume
@@ -224,6 +250,7 @@ export const ResumeStudio = ({
                 <textarea
                   className="textarea section-textarea"
                   onChange={(event) => onDraftChange(field.key, event.target.value)}
+                  placeholder={field.placeholder}
                   rows={field.rows}
                   value={draft[field.key]}
                 />
@@ -232,6 +259,14 @@ export const ResumeStudio = ({
           </div>
 
           <div className="button-row">
+            <button
+              className="ghost-button"
+              disabled={!authenticated || busy}
+              onClick={onGenerateResumeDraft}
+              type="button"
+            >
+              {busy ? "Generating..." : "Generate With LLM"}
+            </button>
             <button
               className="primary-button"
               disabled={!authenticated || busy}

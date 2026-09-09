@@ -435,6 +435,10 @@ button:disabled {
   gap: 12px;
 }
 
+.button-row {
+  align-items: center;
+}
+
 .metric-strip > div {
   flex: 1 1 140px;
   padding: 14px;
@@ -485,33 +489,45 @@ button:disabled {
   transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
+.primary-button,
+.ghost-button,
+.danger-button,
+.toggle-button,
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.primary-button,
+.ghost-button,
+.danger-button {
+  padding: 12px 22px;
+  min-width: 132px;
+  box-shadow: var(--button-shadow);
+}
+
 .primary-button {
   background: var(--accent);
   color: white;
-  border-radius: 999px;
-  padding: 12px 22px;
-  min-height: 46px;
-  box-shadow: var(--button-shadow);
 }
 
 .ghost-button {
   background: var(--panel);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 12px 22px;
-  min-height: 46px;
-  box-shadow: var(--button-shadow);
 }
 
 .danger-button {
   background: var(--panel);
   color: var(--danger);
   border: 1px solid rgba(182, 76, 63, 0.28);
-  border-radius: 999px;
-  padding: 12px 22px;
-  min-height: 46px;
-  box-shadow: var(--button-shadow);
 }
 
 .primary-button:hover,
@@ -543,7 +559,6 @@ button:disabled {
 .toggle-button,
 .pill-button {
   padding: 10px 14px;
-  border-radius: 999px;
   background: var(--panel);
   border: 1px solid var(--line);
   color: var(--ink);

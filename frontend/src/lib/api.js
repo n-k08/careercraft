@@ -4,7 +4,7 @@ const getDefaultApiBaseUrl = () => {
     return "http://localhost:4000/api/v1";
   }
 
-  return `${window.location.protocol}//${window.location.hostname}:4000/api/v1`;
+  return "/api/v1";
 };
 
 const API_BASE_URL = trimTrailingSlash(

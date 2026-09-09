@@ -1,0 +1,14 @@
+name: CareerCraft Security Scan
+on: [push, pull_request]
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        with: { scan-type: fs, scan-ref: ., severity: CRITICAL, exit-code: 0, format: table }
+      - run: docker build -t careercraft-frontend:scan ./frontend && docker build -t careercraft-backend:scan ./backend
+      - uses: aquasecurity/trivy-action@0.28.0
+        with: { image-ref: careercraft-frontend:scan, severity: CRITICAL, exit-code: 0, format: table }
+      - uses: aquasecurity/trivy-action@0.28.0
+        with: { image-ref: careercraft-backend:scan, severity: CRITICAL, exit-code: 0, format: table }
